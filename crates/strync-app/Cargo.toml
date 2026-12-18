@@ -1,0 +1,25 @@
+[package]
+name = "strync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+strync-core = { path = "../strync-core" }
+eframe = { version = "0.35", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+rfd = "0.18"
+rayon = "1.12.0"
+
+[dev-dependencies]
+egui_kittest = { version = "0.35", features = ["eframe", "wgpu"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["x11", "rwh_06"] }
+
+[target.'cfg(target_os = "linux")'.dependencies.cpal]
+version = "0.18"
+features = ["pulseaudio"]
+
+[target.'cfg(not(target_os = "linux"))'.dependencies.cpal]
+version = "0.18"

@@ -1,0 +1,10 @@
+[package]
+name = "strync-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+rayon = "1.12.0"
+strync-core = { path = "../strync-core" }

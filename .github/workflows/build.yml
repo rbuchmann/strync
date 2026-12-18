@@ -1,0 +1,36 @@
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            file: strync.exe
+            flags: -C target-feature=+crt-static
+          # The oldest available image, so the binary also runs on older distributions.
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            file: strync
+            flags: ""
+    runs-on: ${{ matrix.os }}
+    env:
+      RUSTFLAGS: ${{ matrix.flags }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - run: cargo test --release --target ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }} -p strync
+      - shell: bash
+        run: mkdir dist && cp target/${{ matrix.target }}/release/${{ matrix.file }} README.md LICENSE THIRD_PARTY.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strync-${{ runner.os }}
+          path: dist
